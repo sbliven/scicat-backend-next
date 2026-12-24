@@ -59,7 +59,7 @@ export class UsersService implements OnModuleInit {
       const parsedData = load(data, { filename: filePath });
       if (!parsedData || !isCreateUserDtoArray(parsedData)) {
         throw new Error(
-          `Invalid functional accounts file format. Expected an object but got ${typeof parsedData}`,
+          `Invalid functional accounts file format in ${filePath}. Expected an array of user accounts`,
         );
       }
       functionalAccounts = parsedData;
