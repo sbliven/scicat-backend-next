@@ -11,8 +11,11 @@ export class CreateUserDto {
   @ApiProperty({ required: false })
   readonly password?: string;
 
-  @ApiProperty({ required: false })
-  readonly role?: string;
+  @ApiProperty({
+    required: false,
+    oneOf: [{ type: "string" }, { type: "array", items: { type: "string" } }],
+  })
+  readonly role?: string | string[];
 
   @ApiProperty({ required: false })
   readonly global?: boolean;
@@ -20,6 +23,10 @@ export class CreateUserDto {
   @ApiProperty({ required: false })
   readonly authStrategy?: string;
 }
+
+const isStringArray = isArrayOf(
+  (item: unknown): item is string => typeof item === "string",
+);
 
 // Type guard for CreateUserDto
 export function isCreateUserDto(obj: unknown): obj is CreateUserDto {
@@ -43,7 +50,8 @@ export function isCreateUserDto(obj: unknown): obj is CreateUserDto {
   if (!("username" in obj) || typeof obj.username !== "string") return false;
   if (!("email" in obj) || typeof obj.email !== "string") return false;
   if ("password" in obj && typeof obj.password !== "string") return false;
-  if ("role" in obj && typeof obj.role !== "string") return false;
+  if ("role" in obj && typeof obj.role !== "string" && !isStringArray(obj.role))
+    return false;
   if ("global" in obj && typeof obj.global !== "boolean") return false;
   if ("authStrategy" in obj && typeof obj.authStrategy !== "string")
     return false;
